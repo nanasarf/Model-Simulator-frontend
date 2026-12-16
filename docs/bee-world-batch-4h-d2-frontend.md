@@ -58,7 +58,7 @@ Sanitized Network evidence from the live run:
 
 - Instructor: `/api/v1/sessions/{id}/state` — **200**, exact v2 binding; `/api/v1/economics/competitive-market/sessions/{id}/decision-readiness` — **200**; `/console` — **200**.
 - Buyer and seller: `/api/v1/sessions/{id}/state` — **200**; `/api/v1/economics/competitive-market/sessions/{id}/workspace` — **200** (workspace refreshes also returned 200).
-- Both students: quotation submission/confirmation and period-readiness requests completed successfully; backend workspace recovery showed their confirmed one-unit submissions.
+- Both students: the UI acknowledged quotation confirmation and backend workspace recovery returned HTTP 200 with their confirmed one-unit submissions. The sanitized browser response logger did not retain the direct quotation/period-readiness POST response codes, so this report does not claim a numeric POST status.
 - After execution, the authorized buyer workspace response reported `phase: Reflection`, `releaseStatus: current-period-released`, `resultPeriod: 1`, `price: "50"`, `quantityExchanged: 1`.
 
 The actual backend result matches the configured pair and midpoint pricing rule. No individual profit, welfare measure or equilibrium claim was inferred.
