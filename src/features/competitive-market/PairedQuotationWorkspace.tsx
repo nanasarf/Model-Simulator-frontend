@@ -11,6 +11,8 @@ import type { MarketWorkspaceV2 } from './paired-quotation-v2-contracts';
 import { readPendingQuotation,writePendingQuotation,clearPendingQuotation } from './quotation-storage';
 import { decimalToken,withinBounds } from './quotation-decimal';
 import type { MarketWorkspace,MarketWorkspaceAction } from './paired-quotation-contracts';
+import type { FrozenGameplayBinding } from '../../types/session-recovery-gameplay-v1';
+import { classifyGameplayMetadata } from '../simulation/gameplay-routing';
 import './laboratory.css';
 
 export const D3_TEXT='D3 submission policy is unresolved. Quantities retain the native 1–1000 bounds. Distinct additional quotations are not amendments and can block laboratory execution. There is no cancellation or amendment workflow; ask your instructor before taking further action.';
@@ -36,13 +38,30 @@ function quotationErrorMessage(error:ApiProblem){
   }
 }
 
-export function PairedQuotationWorkspace({sessionId,teamId,legacy}:{sessionId:string;teamId?:string;legacy?:ReactNode}){
+type WorkspaceProps={sessionId:string;teamId?:string;legacy?:ReactNode;gameplay?:FrozenGameplayBinding|null};
+export function PairedQuotationWorkspace(props:WorkspaceProps){
+  const route=classifyGameplayMetadata(props);
+  if(route.kind==='native')return <>{props.legacy??<p className="notice">This scenario is not opted into the Paired Quotation Laboratory. Use its existing session workspace.</p>}</>;
+  if(route.kind==='metadata-unavailable')return <section className="card" role="status"><h2>Gameplay policy unavailable</h2><p>The session recovery response does not include authoritative gameplay metadata. Refresh the session or contact your instructor. No laboratory endpoint was requested.</p></section>;
+  if(route.kind==='unsupported')return <section className="card" role="status"><h2>Gameplay policy not supported</h2><p>This session uses {route.identifier} version {route.version}, which this client cannot open. No laboratory endpoint was requested.</p></section>;
+  return <LaboratoryWorkspace {...props} gameplayVersion={route.version}/>;
+}
+
+function LaboratoryWorkspace({sessionId,teamId,gameplayVersion}:{sessionId:string;teamId?:string;gameplay?:FrozenGameplayBinding|null;legacy?:ReactNode;gameplayVersion:1|2}){
   const {api}=useRuntime();const {user}=useAuth();const uid=user!.id;
-  const query=useQuery({queryKey:[...academicKey(uid,sessionId),teamId??'self'],queryFn:({signal})=>readWorkspace(api,sessionId,uid,teamId,signal),refetchInterval:10000,staleTime:0});
+  const query=useQuery({
+    queryKey:[...academicKey(uid,sessionId),teamId??'self','Honeyville.PairedQuotation',gameplayVersion],
+    queryFn:({signal})=>readWorkspace(api,sessionId,uid,teamId,signal),
+    // Mounting this component requires a known frozen v1 or v2 binding.
+    retry:false,
+    refetchInterval:q=>q.state.error?false:10000,
+    staleTime:0,
+    refetchOnWindowFocus:q=>!q.state.error,
+    refetchOnReconnect:q=>!q.state.error,
+  });
   const context=useQuery({queryKey:keys.lobby(uid,sessionId),queryFn:({signal})=>courseService(api).lobby(sessionId,signal)});
   if(query.isPending)return <LoadingState label="Recovering your academic workspace"/>;
   if(query.isError){
-    if(query.error instanceof ApiProblem&&['market.lab_required','market.session_required'].includes(query.error.errorCode??''))return <>{legacy??<p className="notice">This scenario is not opted into the Paired Quotation Laboratory. Use its existing session workspace.</p>}</>;
     return <section className="card"><h2>Academic workspace unavailable</h2><p>Accepted work remains on the server. Recover current authorization and status before submitting; map or presence recovery is not required.</p><ErrorState error={query.error} retry={()=>void query.refetch()}/>{!(query.error instanceof ApiProblem)&&<p role="alert">{query.error.message}</p>}</section>;
   }
   const {workspace:w,prices}=query.data;const lobby=context.data?.sessionId===sessionId?context.data:undefined;

@@ -1,9 +1,10 @@
 import type { JsonValue } from './platform';
+import type { RollingDeploymentGameplayMetadata } from './session-recovery-gameplay-v1';
 export interface ParticipantView { userId: string; teamId: string | null; isReady: boolean; roles: string[] }
 export interface RecoveryRoleAssignment { assignmentId: string; teamId: string; roleCode: string; capabilities: string[] }
 export interface RecoveryActionDefinition { code: string; requiredCapability: string; availablePhases: string[]; constraints: JsonValue | null }
 export interface RecoverySubmission { submissionId: string; roleAssignmentId: string; actionCode: string; status: string; submittedAt: string | null; payload: JsonValue | null }
-export interface SessionRecoveryView {
+export interface SessionRecoveryView extends RollingDeploymentGameplayMetadata {
   sessionId: string; status: string; phase: string; roundNumber: number; modelIdentifier?: string; modelVersion?: string;
   teamId: string | null; roleAssignments?: RecoveryRoleAssignment[]; availableActions?: RecoveryActionDefinition[];
   currentRoundSubmissions?: RecoverySubmission[]; visibleState: JsonValue | null; version: number; participants: ParticipantView[]; roleCodes?: string[];

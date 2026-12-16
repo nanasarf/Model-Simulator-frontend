@@ -19,7 +19,7 @@ vi.mock('../src/lib/signalr/session-connection', async importOriginal => {
 });
 describe('routed active workspace', () => {
   it('recovers Student context after browser refresh and refetches changed state after reconnect without console requests', async () => {
-    let latest = recovery;
+    let latest = { ...recovery, modelIdentifier: 'Economics.CompetitiveMarket', modelVersion: '1.0.0', gameplay: null };
     const transport = vi.fn<typeof fetch>(async input => {
       const path = String(input);
       if (path.endsWith('/auth/refresh')) return json(tokens('Student', 'rotated'));
@@ -30,9 +30,9 @@ describe('routed active workspace', () => {
     const api = new ApiClient('', undefined, sessionTransport(transport)); const auth = new AuthSession(api, vault(tokens())); const queries = createQueryClient();
     const view = render(<RuntimeProvider runtime={{ api, auth, queries }}><MemoryRouter initialEntries={[`/simulation/${sessionId}`]}><AppRoutes/></MemoryRouter></RuntimeProvider>);
     expect(await screen.findByText('Decision')).toBeVisible(); expect(screen.getByText('BUYER')).toBeVisible(); expect(screen.getByText(recovery.teamId)).toBeVisible();
-    expect(screen.getByText('Ready')).toBeVisible(); expect(screen.getByText(/Model-specific gameplay controls/)).toBeVisible();
+    expect(screen.getByText('Ready')).toBeVisible(); expect(screen.getByText('Every exchange tells a story.')).toBeVisible();
     await waitFor(() => expect(screen.getAllByText('Connected').length).toBeGreaterThan(0));
-    latest = { ...recovery, phase: 'Results', roundNumber: 3, version: 13 };
+    latest = { ...latest, phase: 'Results', roundNumber: 3, version: 13 };
     hub.reconnect(); expect(await screen.findByText('Results')).toBeVisible(); expect(screen.getByText('3')).toBeVisible();
     expect(transport.mock.calls.every(([url]) => !String(url).includes('/console'))).toBe(true);
     expect(hub.invokes.filter(x => x === 'JoinSession').length).toBeGreaterThanOrEqual(2);

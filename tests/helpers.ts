@@ -9,7 +9,7 @@ export function tokens(role = 'Student', suffix = 'first', expires = Date.now() 
 }
 export function vault(initial: IssuedTokens | null = null): TokenVault { let value = initial; return { read: () => value, write: v => { value = v; }, clear: vi.fn(() => { value = null; }) }; }
 export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-export const recovery = { sessionId, status: 'Running', phase: 'Decision', roundNumber: 2, teamId: '33333333-3333-3333-3333-333333333333', roleCodes: ['BUYER'], visibleState: null, version: 12, participants: [{ userId, teamId: '33333333-3333-3333-3333-333333333333', isReady: true, roles: ['BUYER'] }] };
+export const recovery = { sessionId, status: 'Running', phase: 'Decision', roundNumber: 2, teamId: '33333333-3333-3333-3333-333333333333', roleCodes: ['BUYER'], gameplay: null, visibleState: null, version: 12, participants: [{ userId, teamId: '33333333-3333-3333-3333-333333333333', isReady: true, roles: ['BUYER'] }] };
 
 /** Default Identity session fixture; dedicated security tests override /me explicitly. */
 export const sessionTransport = (transport: typeof fetch): typeof fetch => async (input, init) => {

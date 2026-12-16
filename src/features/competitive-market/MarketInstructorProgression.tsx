@@ -20,7 +20,7 @@ function readableBlocker(code:string){
 }
 
 /** Existing owned-instructor console, reduced to counts/status before caching. Never a student source. */
-export function MarketInstructorProgression({sessionId,period,phase,status}:{sessionId:string;period:number;phase:string;status:string}){
+export function MarketInstructorProgression({sessionId,period,phase,status,gameplayVersion}:{sessionId:string;period:number;phase:string;status:string;gameplayVersion:1|2}){
   const {api,queries}=useRuntime();const {user}=useAuth();const uid=user!.id;
   const setup=useQuery({queryKey:keys.setup(uid,sessionId),queryFn:({signal})=>courseService(api).setup(sessionId,signal),refetchInterval:5000});
   const consoleQuery=useQuery({queryKey:keys.console(uid,sessionId,'market-participation-counts'),queryFn:async()=>{
@@ -28,7 +28,7 @@ export function MarketInstructorProgression({sessionId,period,phase,status}:{ses
     if(value.sessionId!==sessionId||!Array.isArray(value.teams))throw Error('The instructor market context could not be verified.');
     return {period:value.round,phase:value.phase,teams:value.teams.map(team=>({teamId:team.teamId,executedPeriod:team.state?.round??null,bids:team.submissions.filter(s=>s.roundNumber===value.round&&s.actionCode==='SUBMIT_BUYER_BID').length,asks:team.submissions.filter(s=>s.roundNumber===value.round&&s.actionCode==='SUBMIT_SELLER_ASK').length}))};
   },refetchInterval:5000});
-  const readiness=useQuery({queryKey:['user',uid,'session',sessionId,'decision-readiness-v2'],queryFn:({signal})=>instructorDecisionReadiness(api,sessionId,signal),refetchInterval:q=>q.state.error instanceof ApiProblem&&q.state.error.errorCode==='decision.corrections_unavailable'?false:5000,retry:false});
+  const readiness=useQuery({queryKey:['user',uid,'session',sessionId,'decision-readiness',gameplayVersion],queryFn:({signal})=>instructorDecisionReadiness(api,sessionId,signal),enabled:gameplayVersion===2,refetchInterval:q=>q.state.error?false:5000,retry:false});
   const executionIds=useRef(new Map<string,string>());
   const refresh=()=>{void invalidateSession(queries,uid,sessionId);};
   const execute=useMutation({mutationFn:(teamId:string)=>{const key=`${period}:${teamId}`;if(!executionIds.current.has(key))executionIds.current.set(key,crypto.randomUUID());return sessionService(api).executeRound(sessionId,{teamId,executionId:executionIds.current.get(key)!});},onSuccess:refresh,onError:refresh});
@@ -37,9 +37,9 @@ export function MarketInstructorProgression({sessionId,period,phase,status}:{ses
   const error=execute.error||advance.error;
   const d3=error instanceof ApiProblem&&error.errorCode==='market.lab_ambiguous_quotations';
   const current=consoleQuery.data?.period===period&&consoleQuery.data.phase===phase;
-  const isV2=readiness.data?.period===period&&readiness.data.phase===phase;
-  const earlierPolicy=readiness.error instanceof ApiProblem&&readiness.error.errorCode==='decision.corrections_unavailable';
-  const policyKnown=!!isV2||earlierPolicy;
+  const isV2=gameplayVersion===2&&readiness.data?.period===period&&readiness.data.phase===phase;
+  const earlierPolicy=gameplayVersion===1;
+  const policyKnown=earlierPolicy||!!isV2;
   return <section className="card academic-lab" aria-labelledby="market-progression-title"><h2 id="market-progression-title">Market period progression</h2><p>Decision period {period} · {phase} · {status}. The paired laboratory is one period per independent team market. Existing non-laboratory markets retain their own rules; all transitions and execution are validated by the backend.</p>
     {isV2&&<V2ReadinessDashboard value={readiness.data!} api={api} sessionId={sessionId} uid={uid} refresh={refresh}/>}
     {!policyKnown&&readiness.isPending&&<LoadingState label="Identifying the authoritative gameplay policy"/>}

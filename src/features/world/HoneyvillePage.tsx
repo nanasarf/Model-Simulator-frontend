@@ -19,6 +19,7 @@ import { PhaserWorld } from './PhaserWorld';
 import './world.css';
 import { createWorldConnection,WorldPresenceClient,type PresenceView } from './presence';
 import { PairedQuotationWorkspace } from '../competitive-market/PairedQuotationWorkspace';
+import type { FrozenGameplayBinding } from '../../types/session-recovery-gameplay-v1';
 
 export const honeyville=parseHoneyville(rawMap);
 export default function HoneyvillePage(){const {sessionId=''}=useParams();return isSessionId(sessionId)?<AuthorizedWorld key={sessionId} id={sessionId}/>:<section className="state"><h1>Invalid session ID</h1><p>Open Honeyville from an authorized session.</p></section>;}
@@ -48,10 +49,10 @@ function AuthorizedWorld({id}:{id:string}){
   if(!context.participant||!context.teamId||!context.roleCodes.length||['draft','setup','lobby','created','ready'].includes(context.status.toLowerCase()))return <section className="state"><h1>Honeyville is waiting</h1><p>Join a team and role, then wait for your instructor to start this session.</p>{back}</section>;
   if(bootstrap.isPending)return <><LoadingState label="Recovering the world projection"/>{back}</>;
   if(bootstrap.isError||!bootstrap.data)return <><ErrorState error={bootstrap.error} retry={()=>void bootstrap.refetch()}/>{back}</>;
-  return <HoneyvilleExperience key={`${id}:${team}`} sessionId={id} bootstrap={bootstrap.data} round={context.roundNumber} phase={context.phase} role={context.roleCodes.join(', ')} status={context.status} connection={connection} onRefresh={()=>void bootstrap.refetch()} refreshing={bootstrap.isFetching} back={back}/>;
+  return <HoneyvilleExperience key={`${id}:${team}`} sessionId={id} bootstrap={bootstrap.data} round={context.roundNumber} phase={context.phase} role={context.roleCodes.join(', ')} status={context.status} gameplay={state.data.gameplay} connection={connection} onRefresh={()=>void bootstrap.refetch()} refreshing={bootstrap.isFetching} back={back}/>;
 }
 
-function HoneyvilleExperience({sessionId,bootstrap,round,phase,role,status,connection,onRefresh,refreshing,back}:{sessionId:string;bootstrap:WorldBootstrap;round:number;phase:string;role:string;status:string;connection:ConnectionStatus;onRefresh:()=>void;refreshing:boolean;back:React.ReactNode}){
+function HoneyvilleExperience({sessionId,bootstrap,round,phase,role,status,gameplay,connection,onRefresh,refreshing,back}:{sessionId:string;bootstrap:WorldBootstrap;round:number;phase:string;role:string;status:string;gameplay?:FrozenGameplayBinding|null;connection:ConnectionStatus;onRefresh:()=>void;refreshing:boolean;back:React.ReactNode}){
   const {api,auth}=useRuntime();
   const [presence,setPresence]=useState<PresenceView>({status:'connecting',count:0,controlled:false});
   const presenceClient=useRef<WorldPresenceClient|null>(null);
@@ -97,7 +98,7 @@ function HoneyvilleExperience({sessionId,bootstrap,round,phase,role,status,conne
     {facility&&<aside className="hv-panel" aria-labelledby="facility-title" onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();dismiss();}}}>
       <div className="hv-panel-heading"><p className="eyebrow">{facility.district} / {facility.number}</p><button ref={close} type="button" className="secondary" aria-label="Close facility panel" onClick={dismiss}>✕</button></div>
       <img className="hv-panel-art" src={`${import.meta.env.BASE_URL}world/honeyville/${facility.prefab}.svg`} alt=""/><h2 id="facility-title">{facility.label}</h2><p>{facility.purpose}</p>
-      {facility.name==='market.hall'?<PairedQuotationWorkspace sessionId={sessionId} teamId={bootstrap.snapshot?.teamId} legacy={<section className="hv-market-board" aria-labelledby="market-board-title"><div className="hv-board-title"><h3 id="market-board-title">Market board</h3><button className="text-button" onClick={onRefresh} disabled={refreshing}>{refreshing?'Updating…':'Refresh'}</button></div>
+      {facility.name==='market.hall'?<PairedQuotationWorkspace sessionId={sessionId} teamId={bootstrap.snapshot?.teamId} gameplay={gameplay} legacy={<section className="hv-market-board" aria-labelledby="market-board-title"><div className="hv-board-title"><h3 id="market-board-title">Market board</h3><button className="text-button" onClick={onRefresh} disabled={refreshing}>{refreshing?'Updating…':'Refresh'}</button></div>
         {market?.indicators.some(i=>i.key==='price')?<><dl>{market.indicators.filter(i=>['round','price','quantityExchanged','unmatchedDemand','unmatchedSupply'].includes(i.key)).map(i=><div key={i.key}><dt>{{round:'Result round',price:'Model-reported price',quantityExchanged:'Units exchanged',unmatchedDemand:'Unmatched demand',unmatchedSupply:'Unmatched supply'}[i.key]}</dt><dd>{i.value}</dd></div>)}</dl><p className="muted">Released team-level results. These figures do not establish your personal trade or contribution.</p></>:<p className="muted">No released market result is available. Your instructor controls when outcomes are calculated and released.</p>}</section>}/>:<div className="hv-panel-note"><strong>Observe first.</strong><p>Information panels never submit decisions, grant permissions or change simulation outcomes.</p></div>}
       <p className="hv-panel-back">Use “Return to session” for your authorized actions and instructor-led activity.</p>
     </aside>}
