@@ -9,7 +9,7 @@ The E2 implementation is committed on branch `frontend/bee-world-4h-e2`, based o
 - The backend handoff states E1 was integrated in backend `main` at `2774544`; application source/runtime commit is `0d9817a3db29b0195354d1e5d4495a89d8b4dd41`.
 - The E2 commit contains the typed workflow/closure consumer, lifecycle UI, confirmed closure flow, focused tests, live test entry points, E2 report, and sanitized evidence. Its changed-file inventory is in the commit.
 - Only reviewed E2 paths were staged. Scenario authoring, previous map/performance artifacts, earlier live test suites, and other unrelated modified/untracked work remain unstaged and unchanged. No reset, stash, broad add, or force push was used.
-- The E2 implementation is **not yet published or merged into frontend `main`**. The working tree retains unrelated pre-existing changes. They were not included in the E2 commit.
+- The feature branch was published to origin. PR creation through the connected GitHub integration returned HTTP 403 (`Resource not accessible by integration`), and `gh` is not installed in this environment. A non-mutating `git push --dry-run origin HEAD:refs/heads/main` confirmed the remote accepts the normal fast-forward from `8ff0094` to this branch. Since this task explicitly authorizes integrating into `main`, the planned integration path is that fast-forward push; it does not rewrite history. The working tree retains unrelated pre-existing changes, none included in the commits.
 
 The original E2 implementation report is [bee-world-batch-4h-e2-frontend.md](bee-world-batch-4h-e2-frontend.md); sanitized response and closure records are under [E2 evidence](bee-world-batch-4h-e2-frontend/).
 
