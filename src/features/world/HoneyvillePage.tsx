@@ -1,4 +1,4 @@
-import { useEffect,useMemo,useRef,useState } from 'react';
+import { useCallback,useEffect,useMemo,useRef,useState } from 'react';
 import { Link,useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth,useRuntime } from '../../app/runtime';
@@ -26,7 +26,7 @@ export default function HoneyvillePage(){const {sessionId=''}=useParams();return
 function AuthorizedWorld({id}:{id:string}){
   const {api,auth,queries}=useRuntime();const {user}=useAuth();const uid=user!.id;
   const setShellStatus=useConnectionStatus();
-  const [revoked,setRevoked]=useState(false);const [connection,setConnection]=useState<ConnectionStatus>('disconnected');
+  const [revoked,setRevoked]=useState(false);const [connection,setConnection]=useState<ConnectionStatus>('disconnected');const handleRevoked=useCallback(()=>setRevoked(true),[]);
   const state=useQuery({queryKey:[...keys.state(uid,id),'student'],queryFn:({signal})=>sessionService(api).state(id,signal,'student'),refetchInterval:15_000});
   const team=state.data?.teamId??null;
   const bootstrap=useQuery({queryKey:['user',uid,'session',id,'world',team],queryFn:({signal})=>loadBootstrap(api,id,team,honeyville,signal),enabled:!!state.data&&!revoked,refetchInterval:15_000});
@@ -49,11 +49,11 @@ function AuthorizedWorld({id}:{id:string}){
   if(!context.participant||!context.teamId||!context.roleCodes.length||['draft','setup','lobby','created','ready'].includes(context.status.toLowerCase()))return <section className="state"><h1>Honeyville is waiting</h1><p>Join a team and role, then wait for your instructor to start this session.</p>{back}</section>;
   if(bootstrap.isPending)return <><LoadingState label="Recovering the world projection"/>{back}</>;
   if(bootstrap.isError||!bootstrap.data)return <><ErrorState error={bootstrap.error} retry={()=>void bootstrap.refetch()}/>{back}</>;
-  return <HoneyvilleExperience key={`${id}:${team}`} sessionId={id} bootstrap={bootstrap.data} round={context.roundNumber} phase={context.phase} role={context.roleCodes.join(', ')} status={context.status} gameplay={state.data.gameplay} connection={connection} onRefresh={()=>void bootstrap.refetch()} refreshing={bootstrap.isFetching} back={back}/>;
+  return <HoneyvilleExperience key={`${id}:${team}`} sessionId={id} bootstrap={bootstrap.data} round={context.roundNumber} phase={context.phase} role={context.roleCodes.join(', ')} status={context.status} gameplay={state.data.gameplay} connection={connection} onRefresh={()=>void bootstrap.refetch()} refreshing={bootstrap.isFetching} back={back} onAccessRevoked={handleRevoked}/>;
 }
 
-function HoneyvilleExperience({sessionId,bootstrap,round,phase,role,status,gameplay,connection,onRefresh,refreshing,back}:{sessionId:string;bootstrap:WorldBootstrap;round:number;phase:string;role:string;status:string;gameplay?:FrozenGameplayBinding|null;connection:ConnectionStatus;onRefresh:()=>void;refreshing:boolean;back:React.ReactNode}){
-  const {api,auth}=useRuntime();
+function HoneyvilleExperience({sessionId,bootstrap,round,phase,role,status,gameplay,connection,onRefresh,refreshing,back,onAccessRevoked}:{sessionId:string;bootstrap:WorldBootstrap;round:number;phase:string;role:string;status:string;gameplay?:FrozenGameplayBinding|null;connection:ConnectionStatus;onRefresh:()=>void;refreshing:boolean;back:React.ReactNode;onAccessRevoked:()=>void}){
+  const {api,auth,queries}=useRuntime();const{user}=useAuth();const uid=user!.id;
   const [presence,setPresence]=useState<PresenceView>({status:'connecting',count:0,controlled:false});
   const presenceClient=useRef<WorldPresenceClient|null>(null);
   const bridge=useMemo(()=>new WorldBridge(),[]);const [nearby,setNearby]=useState<string|null>(null);const [panel,setPanel]=useState<string|null>(null);
@@ -63,10 +63,10 @@ function HoneyvilleExperience({sessionId,bootstrap,round,phase,role,status,gamep
   useEffect(()=>{
     if(!presenceSession)return;
     const hub=createWorldConnection(api.origin,async()=>{const token=await auth.getAccessToken();if(!token)throw sessionExpired();return token;});
-    let active=true;const client=new WorldPresenceClient(hub,presenceSession,bridge,value=>{if(active)setPresence(value);});presenceClient.current=client;
+    let active=true;const client=new WorldPresenceClient(hub,presenceSession,bridge,value=>{if(active)setPresence(value);},()=>{if(active){onAccessRevoked();void queries.cancelQueries({queryKey:['user',uid,'session',sessionId]});queries.removeQueries({queryKey:['user',uid,'session',sessionId,'world']});void queries.invalidateQueries({queryKey:['user',uid,'my-sessions']});void queries.invalidateQueries({queryKey:['user',uid,'my-classrooms']});}});presenceClient.current=client;
     client.setPaused(paused);void client.start();
     return()=>{active=false;presenceClient.current=null;void client.dispose().catch(()=>{});};
-  },[api,auth,bridge,presenceSession]);
+  },[api,auth,bridge,presenceSession,onAccessRevoked]);
   useEffect(()=>{presenceClient.current?.setPaused(paused);},[paused]);
   useEffect(()=>{
     const offNear=bridge.on('nearby',id=>{nearRef.current=id;setNearby(id);});

@@ -1,0 +1,63 @@
+{
+  "result": "PASS",
+  "backendBranch": "main",
+  "backendHead": "2774544",
+  "implementationCommit": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+  "migration": "16 migrations applied",
+  "apiOrigin": "http://localhost:5073",
+  "sessionId": "a1074ae9-dc69-4dec-a806-d8a365397fd5",
+  "teamId": "dbaf4577-7043-483f-904a-22e43a209d0e",
+  "browser": "Microsoft Edge headless; profile configuration requests D3D11; actual WebGL renderer is recorded per sample",
+  "cases": [
+    {
+      "case": "independent authenticated contexts",
+      "expected": "live, backend-authoritative behavior",
+      "actual": "instructor, buyer, and seller signed in separately through the normal React login form",
+      "status": "PASS"
+    },
+    {
+      "case": "existing handoff session and student assignments recovered",
+      "expected": "live, backend-authoritative behavior",
+      "actual": "three separate React contexts opened the documented Running/Briefing session; buyer and seller roles/team matched; period-1 slots were open with no submissions",
+      "status": "PASS"
+    },
+    {
+      "case": "permission-reported Briefing to Decision transition",
+      "expected": "the instructor advances only through an available workflow transition",
+      "actual": "the instructor used the Session Workflow transition control and the runtime displayed Decision period 1 before quotation submission",
+      "status": "PASS"
+    },
+    {
+      "case": "one-unit confirmation, reload recovery, and private readiness",
+      "expected": "live, backend-authoritative behavior",
+      "actual": "confirmed buyer receipt survived refresh; instructor saw the missing seller blocker without quotation prices",
+      "status": "PASS"
+    },
+    {
+      "case": "keyboard and narrow viewport usability",
+      "expected": "live, backend-authoritative behavior",
+      "actual": "keyboard focus reaches the enabled labeled price field and the 390px layout has no horizontal overflow",
+      "status": "PASS"
+    },
+    {
+      "case": "instructor correction and stale-generation fence",
+      "expected": "live, backend-authoritative behavior",
+      "actual": "instructor reopened with reason; buyer submitted at generation 1; old generation rejected with HTTP 409 decision.slot_stale",
+      "status": "PASS"
+    },
+    {
+      "case": "execution and released model result",
+      "expected": "live, backend-authoritative behavior",
+      "actual": "corrected bid 80 and seller ask 20 matched at model-reported period-1 price 50, quantity 1; original bid remained superseded",
+      "status": "PASS"
+    },
+    {
+      "case": "reflection, completion, and executed-period fence",
+      "expected": "live, backend-authoritative behavior",
+      "actual": "period-1 results persisted through completion; post-execution correction returned HTTP 409 decision.correction_closed",
+      "status": "PASS"
+    }
+  ],
+  "consolePageErrors": [],
+  "notes": "No result uses inferred welfare/profit; movement is contextual only. API correction stale-request probe was rejected by the real backend."
+}

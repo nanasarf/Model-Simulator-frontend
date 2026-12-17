@@ -17,10 +17,16 @@ export class SessionConnection {
   private started = false;
   private pending: Promise<void> | null = null;
   private changed = () => { void this.invalidate().catch(this.onRecoveryError); };
+  private revoked = (...args: unknown[]) => {
+    const event=args[0] as {sessionId?:string;status?:string}|undefined;
+    if (event?.sessionId === this.sessionId) this.onAccessRevoked(event);
+  };
   constructor(private connection: Connection, private sessionId: string,
     private invalidate: () => Promise<void>, private recover: () => Promise<void>,
-    private status: (status: ConnectionStatus) => void, private onRecoveryError: (error: unknown) => void) {
+    private status: (status: ConnectionStatus) => void, private onRecoveryError: (error: unknown) => void,
+    private onAccessRevoked: (event: { sessionId?: string; status?: string }) => void = () => {}) {
     sessionEvents.forEach(event => connection.on(event, this.changed));
+    connection.on('SessionAccessRevoked', this.revoked);
     connection.onreconnecting(() => { if (!this.disposed) this.status('reconnecting'); });
     connection.onreconnected(() => { void this.joinAndRecover().catch(onRecoveryError); });
     connection.onclose(() => { this.started = false; if (!this.disposed) this.status('disconnected'); });
@@ -47,6 +53,7 @@ export class SessionConnection {
   async dispose() {
     this.disposed = true;
     sessionEvents.forEach(event => this.connection.off(event, this.changed));
+    this.connection.off('SessionAccessRevoked', this.revoked);
     await this.connection.stop();
     await this.pending;
     if (this.started) await this.connection.stop();

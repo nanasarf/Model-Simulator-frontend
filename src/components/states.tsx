@@ -5,12 +5,24 @@ export function BackgroundStatus({ active }: { active: boolean }) { return <span
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) { return <section className="state"><h2>{title}</h2>{children && <div>{children}</div>}</section>; }
 export function ErrorState({ error, retry }: { error: unknown; retry?: () => void }) {
   const problem = error instanceof ApiProblem ? error : null;
+  const lifecycleMessages: Record<string, string> = {
+    'readiness.phase_not_required': 'This phase does not accept round readiness. Wait for the instructor to move the simulation to a phase that requires it.',
+    'session.status_conflict': 'The session status changed before this action completed. The latest session state is being recovered; use only the controls it allows.',
+    'session.not_running': 'This action requires a running session. Check the current session status and wait for the instructor if it is paused or complete.',
+    'round.invalid_transition': 'The requested phase change is not allowed by this scenario. Review the current server-reported transitions.',
+    'classroom.active_session': 'The classroom still has active sessions. Review the closure impact and use the confirmed closure workflow.',
+    'classroom.impact_changed': 'Classroom activity changed after the preview. Review the refreshed impact and confirm again.',
+    'classroom.closed': 'This classroom has already been closed. Recover its closure receipt to review what was preserved.',
+    'classroom.closure_confirmation_required': 'This classroom has session history and requires a reviewed, confirmed closure.',
+    'session.not_found': 'This session is no longer available to your account. Return to your classroom or session list.',
+    'idempotency.conflict': 'This retry key was already used for different request details. Review the current server state before starting a new request.',
+  };
   const headings: Record<string, string> = { 'not-found': 'Resource unavailable', unauthorized: 'Access denied', unauthenticated: 'Sign in required', concurrency: 'A newer version is available', validation: 'Check your information', publication: 'Scenario is not ready to publish', readiness: 'Readiness requirement not met', idempotency: 'Submission conflict', 'missing-capability': 'This action is unavailable', lifecycle: 'Session state changed', duplicate: 'Already submitted', 'submission-limit': 'Submission limit reached' };
   const codedTitle = (value: string | undefined) => !!value && /^[a-z_]+\.[a-z_.]+$/i.test(value);
   const heading = !problem ? 'Unable to connect'
     : headings[problem.kind]
       || (problem.kind === 'unexpected' && codedTitle(problem.title) ? 'An unexpected error occurred' : problem.title);
-  const detail = problem?.detail
+  const detail = (problem?.errorCode && lifecycleMessages[problem.errorCode]) || problem?.detail
     || (problem?.kind === 'not-found'
       ? 'This resource does not exist or is not available to your account.'
       : problem && codedTitle(problem.title)

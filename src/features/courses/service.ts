@@ -2,6 +2,7 @@ import type { ApiClient } from '../../lib/api/client';
 import type { IdResult, NamedCourseRequest, NameRequest, UserRequest } from '../../types/platform';
 import type { SessionLobbyView } from '../../types/classrooms';
 import type { ClassroomDetail, ClassroomPage, ClassroomRosterEntry, ClassroomJoinRequest, ClassroomSession, SessionPage, SessionSetup, SessionSetupResponse, StudentSessionSummary, MyClassroomJoinRequest, MyClassroom } from '../../types/classrooms';
+import type { ClassroomClosureImpact, ClassroomClosureReceipt, CloseClassroomRequest } from '../../types/session-workflow-v1';
 /** Authenticated classroom/session workflow; the backend owns admission and role rules. */
 export const courseService = (api: ApiClient) => ({
   create: (body: NamedCourseRequest) => api.json<IdResult>('/api/v1/courses', { method: 'POST', body }),
@@ -11,6 +12,9 @@ export const courseService = (api: ApiClient) => ({
   classrooms: (page = 1, pageSize = 25, signal?: AbortSignal) => api.json<ClassroomPage>(`/api/v1/classrooms?page=${page}&pageSize=${pageSize}`, { signal }),
   classroom: (id: string, signal?: AbortSignal) => api.json<ClassroomDetail>(`/api/v1/classrooms/${encodeURIComponent(id)}`, { signal }),
   deleteClassroom: (id: string) => api.json<void>(`/api/v1/classrooms/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  classroomClosureImpact: (id: string, signal?: AbortSignal) => api.json<ClassroomClosureImpact>(`/api/v1/classrooms/${encodeURIComponent(id)}/closure-impact`, { signal }),
+  closeClassroom: (id: string, body: CloseClassroomRequest, idempotencyKey: string) => api.json<ClassroomClosureReceipt>(`/api/v1/classrooms/${encodeURIComponent(id)}/closure`, { method: 'POST', body, idempotencyKey }),
+  classroomClosureReceipt: (id: string, signal?: AbortSignal) => api.json<ClassroomClosureReceipt>(`/api/v1/classrooms/${encodeURIComponent(id)}/closure`, { signal }),
   roster: (id: string, signal?: AbortSignal) => api.json<ClassroomRosterEntry[]>(`/api/v1/classrooms/${encodeURIComponent(id)}/roster`, { signal }),
   rotateClassroomJoinCode: (id: string) => api.json<{ classroomId: string; joinCode: string; active: boolean }>(`/api/v1/classrooms/${encodeURIComponent(id)}/join-code/rotate`, { method: 'POST', body: {} }),
   classroomJoinCode: (id: string, signal?: AbortSignal) => api.json<{ classroomId: string; joinCode: string; active: boolean }>(`/api/v1/classrooms/${encodeURIComponent(id)}/join-code`, { signal }),

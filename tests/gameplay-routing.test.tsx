@@ -89,7 +89,7 @@ describe('session workspace policy routing',()=>{
   ['unknown identifier',{identifier:'Future.Laboratory',version:3}],
   ['known identifier with unsupported version',{identifier:'Honeyville.PairedQuotation',version:8}],
  ] as const)('fails safely for %s on student and instructor routes',async(_label,gameplay)=>{
-  for(const role of ['Student','Instructor'] as const){const view=await routed({gameplay,role});expect(await screen.findByRole('heading',{name:'Gameplay policy not supported'})).toBeVisible();expect(view.urls.some(x=>x.includes('/api/v1/economics/competitive-market/sessions/'))).toBe(false);expect(screen.queryByRole('heading',{name:'Instructor controls'})).toBeNull();view.unmount();view.queries.clear();}
+  for(const role of ['Student','Instructor'] as const){const view=await routed({gameplay,role});expect(await screen.findByRole('heading',{name:'Gameplay policy not supported'})).toBeVisible();expect(view.urls.some(x=>x.includes('/api/v1/economics/competitive-market/sessions/'))).toBe(false);if(role==='Instructor')expect(screen.getByRole('heading',{name:'Instructor controls'})).toBeVisible();view.unmount();view.queries.clear();}
  });
 
  it.each(['Student','Instructor'] as const)('does not guess when gameplay metadata is absent for %s',async role=>{

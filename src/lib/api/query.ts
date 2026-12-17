@@ -24,6 +24,7 @@ export const keys = {
   readiness: (userId: string, model: string, id: string) => ['user', userId, 'scenario', model, id, 'readiness'] as const,
   sessions: (userId: string) => ['user', userId, 'sessions'] as const, // Reserved: no endpoint.
   state: (userId: string, id: string) => ['user', userId, 'session', id, 'state'] as const,
+  workflow: (userId: string, id: string, view: 'student' | 'instructor') => ['user', userId, 'session', id, 'workflow', view] as const,
   history: (userId: string, id: string) => ['user', userId, 'session', id, 'history'] as const,
   console: (userId: string, id: string, model: string) => ['user', userId, 'session', id, 'console', model] as const,
   analytics: (userId: string, id: string) => ['user', userId, 'session', id, 'analytics'] as const,

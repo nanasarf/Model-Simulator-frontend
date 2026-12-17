@@ -1,0 +1,73 @@
+{
+  "result": "PASS",
+  "backendBranch": "main",
+  "backendHead": "2774544",
+  "runtimeBuild": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+  "databaseMigrationsApplied": 16,
+  "classroomId": "1430aa78-edc4-4fc5-b094-c631156327d6",
+  "sessions": [
+    {
+      "sessionId": "7ce2184f-94af-4ba7-97a8-fbd20ccf0a63",
+      "previousStatus": "Running",
+      "previewStatus": "Cancelled"
+    },
+    {
+      "sessionId": "8da2343d-60d3-4bc4-9e51-c57ac57ed5c5",
+      "previousStatus": "Paused",
+      "previewStatus": "Cancelled"
+    }
+  ],
+  "preview": {
+    "activeSessions": 2,
+    "activeParticipations": 4,
+    "activeStudents": 2
+  },
+  "receiptStatus": "Committed",
+  "formerStudentDirectAccessStatuses": [
+    404,
+    404
+  ],
+  "studentRevokedToHome": true,
+  "workflowResponses": [
+    {
+      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/8da2343d-60d3-4bc4-9e51-c57ac57ed5c5/state",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "status": 404
+    }
+  ]
+}

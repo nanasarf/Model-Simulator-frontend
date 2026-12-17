@@ -1,0 +1,64 @@
+{
+  "result": "PASS",
+  "backendBranch": "backend/bee-world-4h-e1",
+  "backendHead": "110c87a84e56c8e5aab95e4eb28c63638c7154ea",
+  "runtimeBuild": "dabd4a060cf8a22e941ecb232fbd1dd7a199e1db",
+  "databaseMigrationsApplied": 16,
+  "sessionId": "738bd9cf-54ae-4b0e-bfa0-3d576f70ee53",
+  "phase": "Briefing",
+  "independentContexts": 3,
+  "workflowResponses": [
+    {
+      "role": "SELLER",
+      "path": "/api/v1/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workflow",
+      "status": 200
+    },
+    {
+      "role": "BUYER",
+      "path": "/api/v1/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workflow",
+      "status": 200
+    },
+    {
+      "role": "INSTRUCTOR",
+      "path": "/api/v1/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workflow",
+      "status": 200
+    },
+    {
+      "role": "INSTRUCTOR",
+      "path": "/api/v1/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workflow",
+      "status": 200
+    },
+    {
+      "role": "SELLER",
+      "path": "/api/v1/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workflow",
+      "status": 200
+    },
+    {
+      "role": "BUYER",
+      "path": "/api/v1/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workflow",
+      "status": 200
+    }
+  ],
+  "authorizedStudentWorkspaceResponses": [
+    {
+      "role": "SELLER",
+      "path": "/api/v1/economics/competitive-market/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workspace",
+      "status": 200
+    },
+    {
+      "role": "BUYER",
+      "path": "/api/v1/economics/competitive-market/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workspace",
+      "status": 200
+    },
+    {
+      "role": "SELLER",
+      "path": "/api/v1/economics/competitive-market/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workspace",
+      "status": 200
+    },
+    {
+      "role": "BUYER",
+      "path": "/api/v1/economics/competitive-market/sessions/738bd9cf-54ae-4b0e-bfa0-3d576f70ee53/workspace",
+      "status": 200
+    }
+  ]
+}

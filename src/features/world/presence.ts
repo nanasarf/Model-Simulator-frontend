@@ -21,8 +21,10 @@ export class WorldPresenceClient{
   private retryAt=0;
   private lastView='';
   private overflow=false;private starting=false;private retrying=false;
-  constructor(private hub:Connection,private sessionId:string,private bridge:WorldBridge,private view:(v:PresenceView)=>void){
+  private accessRevoked=(...args:unknown[])=>{const event=args[0] as {sessionId?:string}|undefined;if(!this.disposed&&event?.sessionId===this.sessionId)this.onAccessRevoked();};
+  constructor(private hub:Connection,private sessionId:string,private bridge:WorldBridge,private view:(v:PresenceView)=>void,private onAccessRevoked:()=>void=()=>{}){
     hub.on('WorldPresenceChanged',this.event);
+    hub.on('WorldAccessRevoked',this.accessRevoked);
     hub.onreconnecting(()=>this.disconnect('reconnecting'));
     hub.onclose(()=>this.disconnect('unavailable'));
     hub.onreconnected(()=>{if(!this.disposed){this.connected=true;this.snapshot=undefined;this.recoveryNeeded=true;void this.tick();}});
@@ -100,5 +102,5 @@ export class WorldPresenceClient{
       else {if(performance.now()-this.lastHealthy>30000)this.players.clear();this.publish('reconnecting');this.lastRecovery=performance.now();}
     }finally{this.busy=false;}
   }
-  async dispose(){if(this.disposed)return;this.disposed=true;clearInterval(this.timer);this.offPose();this.hub.off('WorldPresenceChanged',this.event);this.players.clear();this.bridge.emit('presence',{epoch:null,players:[],playerId:null,controlled:false});try{if(this.connected&&!this.busy)await this.hub.invoke('LeaveWorld',this.sessionId);}finally{await this.hub.stop();}}
+  async dispose(){if(this.disposed)return;this.disposed=true;clearInterval(this.timer);this.offPose();this.hub.off('WorldPresenceChanged',this.event);this.hub.off('WorldAccessRevoked',this.accessRevoked);this.players.clear();this.bridge.emit('presence',{epoch:null,players:[],playerId:null,controlled:false});try{if(this.connected&&!this.busy)await this.hub.invoke('LeaveWorld',this.sessionId);}finally{await this.hub.stop();}}
 }

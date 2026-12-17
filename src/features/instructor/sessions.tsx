@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth, useRuntime } from '../../app/runtime';
 import { courseService } from '../courses/service';
 import { keys } from '../../lib/api/query';
+import { sessionService } from '../sessions/service';
 import { ErrorState, LoadingState } from '../../components/states';
 import '../../app/session-setup.css';
 
@@ -24,6 +25,7 @@ export function SessionSetupPage() {
   const { api } = useRuntime(); const { user } = useAuth(); const { sessionId = '' } = useParams(); const qc = useQueryClient(); const s = courseService(api);
   const setupKey = keys.setup(user!.id, sessionId);
   const setup = useQuery({ queryKey: setupKey, queryFn: ({ signal }) => s.setup(sessionId, signal), enabled: !!sessionId, refetchInterval:5000 });
+  const workflow=useQuery({queryKey:keys.workflow(user!.id,sessionId,'instructor'),queryFn:({signal})=>sessionService(api).workflow(sessionId,'instructor',signal),enabled:!!setup.data,refetchInterval:5000,retry:false});
   const location=useLocation();
   useEffect(()=>{if(setup.data&&location.hash==='#roles'){const panel=document.getElementById('roles');panel?.scrollIntoView?.({block:'start'});panel?.focus({preventScroll:true});}},[setup.data?.session.id,location.hash]);
   const [teamName, setTeamName] = useState('');
@@ -36,7 +38,7 @@ export function SessionSetupPage() {
   const role = useMutation({ mutationFn: ({ teamId, userId, roleCode }: { teamId: string; userId: string; roleCode: string }) => s.assignRole(sessionId, { teamId, userId, roleCode }), onSuccess: refresh,onError:refresh });
   const unrole = useMutation({ mutationFn: (assignmentId: string) => s.unassignRole(sessionId, assignmentId, data.session.version), onSuccess: refresh,onError:refresh });
   const admission=useMutation({mutationFn:(open:boolean)=>s.setSessionOpen(sessionId,open),onSuccess:()=>{refresh();void qc.invalidateQueries({queryKey:['user',user!.id,'sessions']});}});
-  const start = useMutation({ mutationFn: () => s.startSession(sessionId), onSuccess: refresh });
+  const start = useMutation({ mutationFn: () => s.startSession(sessionId), onSuccess: async()=>{await Promise.all([qc.invalidateQueries({queryKey:setupKey}),qc.invalidateQueries({queryKey:keys.workflow(user!.id,sessionId,'instructor')})]);},onError:async()=>{await Promise.all([setup.refetch(),workflow.refetch()]);} });
   if (setup.isPending) return <LoadingState label="Loading session setup" />;
   if (setup.isError) return <ErrorState error={setup.error} retry={() => void setup.refetch()} />;
   const data = setup.data;
@@ -71,7 +73,7 @@ export function SessionSetupPage() {
       })}</section>
     <section id="roles" tabIndex={-1} className="card"><h2>Simulation role assignment</h2><p className="muted">Simulation roles do not change a student’s platform account role.</p>{!participants.length&&<p>Students appear here after entering this classroom’s session.</p>}{participants.map(p => {const assignment=assignments.get(p.participantId);const participantTeam=teams.find(t=>t.teamId===p.teamId);return <div className="participant-row" key={p.participantId}><div><strong>{displayName(p)}</strong><span>{participantTeam?.name??'Assign a team first'}</span></div><label>Simulation role<select aria-label={`Simulation role for ${displayName(p)}`} disabled={!p.teamId} value={assignment?.roleCode??''} onChange={e=>e.target.value&&role.mutate({teamId:p.teamId!,userId:p.userId,roleCode:e.target.value})}><option value="">{p.teamId?'Choose a role':'Choose a team first'}</option>{availableRoles.map(r=>{const full=roleAssignments.filter(a=>a.teamId===p.teamId&&a.roleCode===r.code&&a.participantId!==p.participantId).length>=r.maximumParticipants;return <option key={r.code} value={r.code} disabled={full}>{r.name}{full?' · Taken':''}</option>;})}</select></label>{assignment&&<button type="button" className="secondary" onClick={()=>unrole.mutate(assignment.assignmentId)}>Unassign role</button>}</div>;})}{(role.error||unrole.error)&&<ErrorState error={role.error||unrole.error}/>}</section>
     </fieldset>
-    <section className="card"><h2>Readiness</h2><p>{participants.length} participants · {unassigned.length} need teams · {participants.filter(p => p.teamId && !assignments.has(p.participantId)).length} need roles · {participants.length - readyCount} not ready</p>{data.readiness.isReady ? <p role="status">Ready to start</p> : <><p>Launch blockers</p>{blockers.length ? <ul>{blockers.map((b, i) => <li key={`${b.code}-${i}`}>{b.code}</li>)}</ul> : <p className="muted">The backend has not reported blockers.</p>}</>}<button type="button" disabled={!configurable||!data.readiness.isReady || start.isPending} onClick={() => window.confirm('Start this simulation?') && start.mutate()}>{start.isPending ? 'Starting…' : 'Start session'}</button>{start.error&&<ErrorState error={start.error}/>}</section>
+    <section className="card"><h2>Readiness</h2><p>{participants.length} participants · {unassigned.length} need teams · {participants.filter(p => p.teamId && !assignments.has(p.participantId)).length} need roles · {participants.length - readyCount} not ready</p>{data.readiness.isReady ? <p role="status">Ready to start</p> : <><p>Launch blockers</p>{blockers.length ? <ul>{blockers.map((b, i) => <li key={`${b.code}-${i}`}>{b.code}</li>)}</ul> : <p className="muted">The backend has not reported blockers.</p>}</>}{workflow.isError&&<ErrorState error={workflow.error} retry={()=>void workflow.refetch()}/>}<button type="button" disabled={!configurable||!workflow.data?.instructor?.start.canInvoke||start.isPending} onClick={() => window.confirm('Start this simulation?') && start.mutate()}>{start.isPending ? 'Starting…' : 'Start session'}</button>{workflow.data?.instructor?.start.blockers.map((b,i)=><p className="muted" key={`${b.code}-${i}`}>{b.message||b.code}</p>)}{start.error&&<ErrorState error={start.error}/>}</section>
     <Link className="button-link" to={`/instructor/classrooms/${data.classroom.id}`}>Back to classroom</Link>
   </main>;
 }
