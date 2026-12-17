@@ -4,15 +4,15 @@
   "backendHead": "2774544",
   "runtimeBuild": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
   "databaseMigrationsApplied": 16,
-  "classroomId": "1430aa78-edc4-4fc5-b094-c631156327d6",
+  "classroomId": "43f217a9-98dc-4db9-a4be-41981a9e6faf",
   "sessions": [
     {
-      "sessionId": "7ce2184f-94af-4ba7-97a8-fbd20ccf0a63",
+      "sessionId": "b69f2271-34e8-4639-bebf-01e32b5d0022",
       "previousStatus": "Running",
       "previewStatus": "Cancelled"
     },
     {
-      "sessionId": "8da2343d-60d3-4bc4-9e51-c57ac57ed5c5",
+      "sessionId": "673392e9-34ed-440b-8cd5-85662ac58f61",
       "previousStatus": "Paused",
       "previewStatus": "Cancelled"
     }
@@ -28,45 +28,46 @@
     404
   ],
   "studentRevokedToHome": true,
+  "unrelatedClassroomAccessStatus": 200,
   "workflowResponses": [
     {
-      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "path": "/api/v1/sessions/b69f2271-34e8-4639-bebf-01e32b5d0022/state",
       "status": 200
     },
     {
-      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "path": "/api/v1/sessions/b69f2271-34e8-4639-bebf-01e32b5d0022/state",
       "status": 200
     },
     {
-      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/workflow",
+      "path": "/api/v1/sessions/b69f2271-34e8-4639-bebf-01e32b5d0022/workflow",
       "status": 200
     },
     {
-      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/workflow",
+      "path": "/api/v1/sessions/b69f2271-34e8-4639-bebf-01e32b5d0022/workflow",
       "status": 200
     },
     {
-      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "path": "/api/v1/sessions/b69f2271-34e8-4639-bebf-01e32b5d0022/state",
       "status": 200
     },
     {
-      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "path": "/api/v1/sessions/b69f2271-34e8-4639-bebf-01e32b5d0022/state",
       "status": 200
     },
     {
-      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/workflow",
+      "path": "/api/v1/sessions/b69f2271-34e8-4639-bebf-01e32b5d0022/workflow",
       "status": 200
     },
     {
-      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/workflow",
+      "path": "/api/v1/sessions/b69f2271-34e8-4639-bebf-01e32b5d0022/workflow",
       "status": 200
     },
     {
-      "path": "/api/v1/sessions/8da2343d-60d3-4bc4-9e51-c57ac57ed5c5/state",
+      "path": "/api/v1/sessions/673392e9-34ed-440b-8cd5-85662ac58f61/state",
       "status": 404
     },
     {
-      "path": "/api/v1/sessions/7ce2184f-94af-4ba7-97a8-fbd20ccf0a63/state",
+      "path": "/api/v1/sessions/b69f2271-34e8-4639-bebf-01e32b5d0022/state",
       "status": 404
     }
   ]
