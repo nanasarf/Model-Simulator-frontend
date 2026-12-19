@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Simulator 2 — Isolated experience concept</title>
+  <style>
+    :root{color-scheme:dark;--ink:#11110f;--panel:#191a17;--rule:#393a34;--paper:#f1eee6;--muted:#c1c0b8;--gold:#d99a22;--gold-light:#f1c66b;--green:#9bc8a6;--red:#e6a098;--blue:#9fc1ca;font:16px/1.5 "Segoe UI",Aptos,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper)}button{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);padding:.65rem .9rem;cursor:pointer}button:hover,button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-light)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold-light);outline-offset:3px}a{color:var(--gold-light)}.top{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1rem 4vw;border-bottom:1px solid var(--rule)}.brand{font-weight:700;letter-spacing:.04em}.brand b{color:var(--gold)}.fixture{border:1px solid #79591b;color:var(--gold-light);padding:.35rem .6rem;font-size:.82rem}.wrap{max-width:1260px;margin:auto;padding:2rem 4vw}.switch{display:flex;flex-wrap:wrap;gap:.5rem;border-bottom:1px solid var(--rule);padding-bottom:1rem}.eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-light)}h1,h2,h3,p{margin-top:0}h1{font:500 clamp(2rem,4vw,3.35rem)/1.1 Georgia,serif;max-width:19ch}h2{font:500 1.65rem Georgia,serif}h3{font-size:1rem}.muted{color:var(--muted)}.row{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.75fr);gap:2.4rem;margin-top:2rem}.section{padding:1.4rem 0;border-top:1px solid var(--rule)}.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:1.5rem 0}.facts div{border-left:2px solid var(--gold);padding-left:.75rem}.facts dt{color:var(--muted);font-size:.84rem}.facts dd{margin:.25rem 0 0;font-weight:650}.decision{background:var(--paper);color:#20211e;padding:1.25rem;max-width:650px}.decision .muted{color:#5d605b}.decision label{display:block;font-weight:600;margin:.7rem 0 .35rem}.decision input{font-size:1.2rem;width:100%;padding:.65rem;border:1px solid #75766f;background:#fff;color:#111}.decision button{background:#191a17;color:var(--paper);margin-top:1rem}.step{display:flex;gap:.75rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--rule)}.dot{width:.6rem;height:.6rem;border:1px solid var(--gold);border-radius:50%;flex:none}.active .dot{background:var(--gold)}.status{color:var(--green)}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:.8rem .5rem;border-bottom:1px solid var(--rule)}.table th{color:var(--muted);font-weight:500}.badge{display:inline-block;border:1px solid var(--rule);padding:.18rem .5rem;font-size:.82rem}.callout{border-left:3px solid var(--gold);padding:.65rem 1rem;background:#20211d}.hidden{display:none}.footer{border-top:1px solid var(--rule);padding:1rem 4vw;color:var(--muted);font-size:.85rem}@media(max-width:760px){.layout{grid-template-columns:1fr;gap:1rem}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start;flex-direction:column}.wrap{padding-top:1.25rem}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="brand">MODEL <b>/</b> SIMULATOR</div><span class="fixture">CONCEPT · FIXTURE DATA · NOT CONNECTED TO BACKEND</span></header>
+  <main class="wrap">
+    <p class="eyebrow">Batch 5A experience concept</p>
+    <h1>Learn the model by making a decision, then examining what it did.</h1>
+    <p class="muted">Interactive navigation mock only. Values and status below are illustrative, sanitized fixture content—not a live session, API response, prediction, or economic result.</p>
+    <nav class="switch" aria-label="Choose concept screen">
+      <button type="button" data-view="student" aria-pressed="true">Student workspace</button>
+      <button type="button" data-view="instructor" aria-pressed="false">Instructor control room</button>
+      <button type="button" data-view="results" aria-pressed="false">Results &amp; reflection</button>
+      <button type="button" data-view="world" aria-pressed="false">Optional Honeyville</button>
+    </nav>
+
+    <section id="student" class="view">
+      <div class="row" style="margin-top:2rem"><div><p class="eyebrow">Competitive market · Paired quotation v2</p><h2>Buyer decision</h2></div><span class="badge status">Running · Decision · Period 1</span></div>
+      <div class="facts"><div><dt>Role</dt><dd>Buyer</dd></div><div><dt>Team</dt><dd>Team A</dd></div><div><dt>Quantity</dt><dd>1 unit, fixed</dd></div><div><dt>Action state</dt><dd>Draft</dd></div></div>
+      <div class="layout"><div>
+        <div class="section"><h3>Question</h3><p>How does a buyer's submitted quotation relate to the seller's quotation under this paired matching rule?</p><p class="muted">Illustrative fixture objective. A real session would show the frozen objective and only your authorized information.</p></div>
+        <div class="section"><h3>Your decision</h3><div class="decision"><label for="price">Buyer bid · model price units</label><input id="price" inputmode="decimal" value="80" aria-describedby="price-help"><p class="muted" id="price-help">Example only. The backend validates permitted values. Quantity is fixed at one unit in policy v2.</p><button type="button" id="review">Review quotation</button><p class="muted" id="review-state" aria-live="polite">No quotation has been submitted. Review does not submit.</p></div></div>
+        <div class="section"><h3>What confirmation means</h3><p>Confirmation records a quotation for this role and period. It does not execute a trade. An instructor controls execution. A confirmed quotation cannot be independently amended; any supported correction requires instructor reopening and a new confirmation.</p></div>
+      </div><aside>
+        <div class="section"><h3>Learning sequence</h3><div class="step"><span class="dot"></span>Observe — role, period, rules</div><div class="step"><span class="dot"></span>Analyze — compare permitted information</div><div class="step active"><span class="dot"></span>Decide — review this quotation</div><div class="step"><span class="dot"></span>Execute — instructor-controlled</div><div class="step"><span class="dot"></span>Reflect — after authorized release</div></div>
+        <div class="callout"><strong>Direct access</strong><p class="muted" style="margin:.4rem 0 0">This workspace is the primary route. No avatar movement or world connection is required.</p></div>
+      </aside></div>
+    </section>
+
+    <section id="instructor" class="view hidden">
+      <div class="row" style="margin-top:2rem"><div><p class="eyebrow">ECON 210 · Classroom 04</p><h2>Live control room</h2></div><span class="badge status">Running · Decision · Period 1</span></div>
+      <div class="facts"><div><dt>Model</dt><dd>CompetitiveMarket 1.0.0</dd></div><div><dt>Policy</dt><dd>PairedQuotation v2</dd></div><div><dt>Session channel</dt><dd>Connected (fixture)</dd></div><div><dt>World presence</dt><dd>Optional (fixture)</dd></div></div>
+      <div class="callout"><strong>Execution readiness · illustrative only</strong><p class="muted" style="margin:.4rem 0 0">One buyer confirmation is missing. The server readiness contract—not this displayed fixture count—decides whether execution is available. No private quote prices are shown.</p></div>
+      <div class="section"><h3>Team slots</h3><table class="table"><thead><tr><th>Team</th><th>Buyer slot</th><th>Seller slot</th><th>Execution</th></tr></thead><tbody><tr><td>Team A</td><td>Confirmed</td><td>Awaiting confirmation</td><td>Blocked</td></tr><tr><td>Team B</td><td>Confirmed</td><td>Confirmed</td><td>Ready (fixture)</td></tr></tbody></table></div>
+      <div class="section"><h3>Next permitted instructor action</h3><p class="muted">The real interface would render only the workflow transition and model execution commands permitted by authoritative backend state.</p><button type="button" disabled title="Concept control disabled; no backend is connected">Execute period (disabled in prototype)</button></div>
+    </section>
+
+    <section id="results" class="view hidden">
+      <div class="row" style="margin-top:2rem"><div><p class="eyebrow">Released result · illustrative fixture</p><h2>One paired outcome</h2></div><span class="badge">Period 1 · sample values only</span></div>
+      <div class="layout"><div><div class="section"><h3>Model-reported example</h3><p>Buyer bid: 80 · Seller ask: 20</p><div class="callout"><strong>Illustrative midpoint: 50 · quantity: 1</strong><p class="muted" style="margin:.4rem 0 0">A contract example, not a live result. In production, show only backend-released outcome and period.</p></div></div><div class="section"><h3>Interpretation boundary</h3><p>This paired quotation example does not establish a market-wide competitive equilibrium, welfare, or personal profit. Read the result as the output of the selected model rule and this period's authorized inputs.</p></div></div><aside><div class="section"><h3>Reflection prompts</h3><ol><li>What did you expect the matching rule to do?</li><li>Which submitted condition determined whether the pair matched?</li><li>What does this one pair let us conclude, and what remains unknown?</li></ol><p class="muted">Prompts are illustrative. Persisting student answers requires an approved backend contract.</p></div></aside></div>
+    </section>
+
+    <section id="world" class="view hidden">
+      <div class="row" style="margin-top:2rem"><div><p class="eyebrow">Optional companion experience</p><h2>Honeyville remains a place to explore</h2></div><span class="badge">Movement has no economic privilege</span></div>
+      <div class="layout"><div class="section"><div style="height:250px;border:1px solid var(--rule);display:grid;place-items:center;background:repeating-linear-gradient(0deg,#191a17,#191a17 31px,#22231f 32px),repeating-linear-gradient(90deg,transparent,transparent 31px,#2a2b26 32px);"><div style="text-align:center"><span class="eyebrow">Illustrative map region</span><h3>Honey Market</h3><p class="muted">Facility context · optional entry point</p><button type="button" data-view="student">Open same academic workspace</button></div></div></div><aside><div class="section"><h3>World access is optional</h3><p>Movement, presence, renderer performance and arrival time do not change information, permissions, decision windows or outcomes. Facility selection opens the same React workspace shown on the direct route.</p><p class="muted">World art, labels and any economic visual changes must be driven by the frozen scenario and authorized released projections.</p></div></aside></div>
+    </section>
+  </main>
+  <footer class="footer">Design artifact only · no production route, API call, authentication, economic calculation or live data.</footer>
+  <script>
+    const buttons=[...document.querySelectorAll('[data-view]')];
+    function show(view){document.querySelectorAll('.view').forEach(section=>section.classList.toggle('hidden',section.id!==view));document.querySelectorAll('.switch [data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===view)));}
+    buttons.forEach(button=>button.addEventListener('click',()=>show(button.dataset.view)));
+    document.getElementById('review').addEventListener('click',()=>{document.getElementById('review-state').textContent=`Review only: buyer bid ${document.getElementById('price').value || '—'}, quantity 1, period 1. This prototype does not submit.`;});
+  </script>
+</body>
+</html>
