@@ -35,7 +35,7 @@ describe('SignalR recovery', () => {
   it('repeated start and reconnect never register duplicate handlers; disposal removes every handler', async () => {
     const fake = connection(); const invalidate = vi.fn(async () => {}); const live = new SessionConnection(fake.hub, sessionId, invalidate, vi.fn(), vi.fn(), vi.fn());
     await Promise.all([live.start(), live.start()]); fake.reconnect(); await Promise.resolve();
-    expect(fake.hub.on).toHaveBeenCalledTimes(sessionEvents.length); fake.emit('ResultsAvailable'); expect(invalidate).toHaveBeenCalledTimes(1);
+    expect(fake.hub.on).toHaveBeenCalledTimes(sessionEvents.length + 1); fake.emit('ResultsAvailable'); expect(invalidate).toHaveBeenCalledTimes(1);
     await live.dispose(); expect([...fake.listeners.values()].every(x => x.size === 0)).toBe(true); fake.emit('ResultsAvailable'); expect(invalidate).toHaveBeenCalledTimes(1);
   });
   it('transient disconnect is independent from session expiration', async () => {

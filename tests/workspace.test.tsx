@@ -7,7 +7,7 @@ import { AppRoutes } from '../src/app/router';
 import { ApiClient } from '../src/lib/api/client';
 import { AuthSession } from '../src/lib/auth/session';
 import { createQueryClient } from '../src/lib/api/query';
-import { recovery, tokens, vault, json, sessionId } from './helpers';
+import { recovery, tokens, vault, json, sessionId,workflowFixture } from './helpers';
 const hub = vi.hoisted(() => ({ reconnect: () => {}, events: new Map<string, (...args: unknown[]) => void>(), invokes: [] as string[] }));
 vi.mock('../src/lib/signalr/session-connection', async importOriginal => {
   const original = await importOriginal<typeof import('../src/lib/signalr/session-connection')>();
@@ -25,15 +25,16 @@ describe('routed active workspace', () => {
       if (path.endsWith('/auth/refresh')) return json(tokens('Student', 'rotated'));
       if (path.includes('/state')) return json(latest);
       if (path.includes('/history')) return json([]);
+      if (path.includes('/workflow')) return json({...workflowFixture('student',latest.status,latest.phase),roundNumber:latest.roundNumber});
       throw new Error(`Unexpected request: ${path}`);
     });
     const api = new ApiClient('', undefined, sessionTransport(transport)); const auth = new AuthSession(api, vault(tokens())); const queries = createQueryClient();
     const view = render(<RuntimeProvider runtime={{ api, auth, queries }}><MemoryRouter initialEntries={[`/simulation/${sessionId}`]}><AppRoutes/></MemoryRouter></RuntimeProvider>);
-    expect(await screen.findByText('Decision')).toBeVisible(); expect(screen.getByText('BUYER')).toBeVisible(); expect(screen.getByText(recovery.teamId)).toBeVisible();
-    expect(screen.getByText('Ready')).toBeVisible(); expect(screen.getByText('Every exchange tells a story.')).toBeVisible();
+    expect(await screen.findByRole('heading',{name:'Decision · Round 2'})).toBeVisible(); expect(screen.getByText('BUYER')).toBeVisible(); expect(screen.getByText(recovery.teamId)).toBeVisible();
+    expect(screen.getByText('Ready before launch')).toBeVisible(); expect(screen.getByText('Every exchange tells a story.')).toBeVisible();
     await waitFor(() => expect(screen.getAllByText('Connected').length).toBeGreaterThan(0));
     latest = { ...latest, phase: 'Results', roundNumber: 3, version: 13 };
-    hub.reconnect(); expect(await screen.findByText('Results')).toBeVisible(); expect(screen.getByText('3')).toBeVisible();
+    hub.reconnect(); expect(await screen.findByRole('heading',{name:'Results · Round 3'})).toBeVisible();
     expect(transport.mock.calls.every(([url]) => !String(url).includes('/console'))).toBe(true);
     expect(hub.invokes.filter(x => x === 'JoinSession').length).toBeGreaterThanOrEqual(2);
     view.unmount(); queries.clear(); expect(hub.events.size).toBe(0);
