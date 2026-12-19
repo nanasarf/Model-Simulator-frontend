@@ -72,7 +72,7 @@ function ActiveSession({ id }: { id: string }) {
   }, [api, auth, queries, uid, id, hasState, attempt, setShellStatus, view]);
   if (state.isPending) return <LoadingState label="Recovering your session"/>;
   if (!instructorRuntime && state.isError && state.error instanceof ApiProblem && state.error.status === 404) {
-    return <section className="card" role="status"><p className="eyebrow">Session access ended</p><h1>You were removed from this session</h1><p>Your session access is no longer active. Your classroom enrollment has not changed.</p><button type="button" onClick={() => navigate('/student', { replace: true })}>Return to Student Home</button></section>;
+    return <section className="card" role="status"><p className="eyebrow">Session unavailable</p><h1>We can’t open this session</h1><p>The session may have closed, your access may have changed, or this link may no longer be valid. Return to your sessions or ask your instructor for an active session link.</p><button type="button" onClick={() => navigate('/student', { replace: true })}>Return to Student Home</button></section>;
   }
   if (!state.data) return <ErrorState error={state.error} retry={() => void state.refetch()}/>;
   const context = recoverContext(state.data, uid);
