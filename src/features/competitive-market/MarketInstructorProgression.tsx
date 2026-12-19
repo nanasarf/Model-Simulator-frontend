@@ -34,7 +34,7 @@ export function MarketInstructorProgression({sessionId,period,phase,status,gamep
   const isV2=gameplayVersion===2&&readiness.data?.period===period&&readiness.data.phase===phase;
   const earlierPolicy=gameplayVersion===1;
   const policyKnown=earlierPolicy||!!isV2;
-  return <section className="card academic-lab" aria-labelledby="market-progression-title"><h2 id="market-progression-title">Market period progression</h2><p>Decision period {period} · {phase} · {status}. The paired laboratory is one period per independent team market. Existing non-laboratory markets retain their own rules; all transitions and execution are validated by the backend.</p>
+  return <section className="card academic-lab ms-control-room" aria-labelledby="market-progression-title" data-testid="market-control-room"><p className="eyebrow">INSTRUCTOR CONTROL ROOM · PAIRED QUOTATION V{gameplayVersion}</p><h2 id="market-progression-title">Market period progression</h2><p>Decision period {period} · {phase} · {status}. The paired laboratory is one period per independent team market. Existing non-laboratory markets retain their own rules; all transitions and execution are validated by the backend.</p>
     {isV2&&<V2ReadinessDashboard value={readiness.data!} api={api} sessionId={sessionId} uid={uid} refresh={refresh}/>}
     {!policyKnown&&readiness.isPending&&<LoadingState label="Identifying the authoritative gameplay policy"/>}
     {!policyKnown&&readiness.isFetching&&<p role="status">Refreshing the authoritative policy and readiness for this period. Execution controls are temporarily unavailable.</p>}
