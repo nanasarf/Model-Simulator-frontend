@@ -12,6 +12,7 @@ This was not a Batch 5B authorization regression. The same assertion and wording
 
 - Frontend branch: frontend/model-simulator-2-batch-5b
 - Frontend starting commit: 001a11c
+- R1 fix commit: 6f59c9c84b5d883ab97a2516e1190eddb201e3c3
 - Frontend API proxy: Vite http://127.0.0.1:5177 → API http://localhost:5073
 - Backend application source/runtime: 0d9817a3db29b0195354d1e5d4495a89d8b4dd41, ProductVersion 1.0.0+0d9817a
 - Backend handoff documentation main: 2774544
@@ -80,4 +81,4 @@ Temporary live test scripts and private environment access were not included in 
 
 The 404 response intentionally does not reveal whether the cause is missing membership, closure or another access condition. The corrected copy preserves that privacy boundary. The original improperly configured session was left unchanged.
 
-The fix is isolated to the existing 5B branch and is ready for review. No merge to main is claimed. Remote publication must be verified separately before describing this branch as published.
+The fix was committed and published to origin/frontend/model-simulator-2-batch-5b. The remote ref was verified at 6f59c9c84b5d883ab97a2516e1190eddb201e3c3, matching local HEAD. No merge to main was performed. Pre-existing unrelated working-tree modifications remain unstaged and preserved.
