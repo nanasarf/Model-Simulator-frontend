@@ -81,4 +81,4 @@ Temporary live test scripts and private environment access were not included in 
 
 The 404 response intentionally does not reveal whether the cause is missing membership, closure or another access condition. The corrected copy preserves that privacy boundary. The original improperly configured session was left unchanged.
 
-The fix was committed as 6f59c9c84b5d883ab97a2516e1190eddb201e3c3. The report publication update is bf392123f28e71e55c095753beb6532c8e3fadca. The final remote ref origin/frontend/model-simulator-2-batch-5b was verified at bf392123f28e71e55c095753beb6532c8e3fadca, matching local HEAD. No merge to main was performed. Pre-existing unrelated working-tree modifications remain unstaged and preserved.
+The fix was committed as 6f59c9c84b5d883ab97a2516e1190eddb201e3c3. The completed implementation and report updates were pushed to origin/frontend/model-simulator-2-batch-5b, and the remote ref was verified after publication. No merge to main was performed. Pre-existing unrelated working-tree modifications remain unstaged and preserved.
