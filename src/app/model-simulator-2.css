@@ -141,7 +141,7 @@ label { color: var(--ms-text-strong); }
 .ms-control-room > h2 { margin-bottom: .25rem; }
 .ms-control-room article.card { padding: 1rem 0; }
 .ms-control-room table { min-width: 620px; }
-.market-progress-table { overflow-x: auto; }
+.market-progress-table { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
 .hv-panel { color: var(--ms-text-strong); }
 .hv-panel .academic-lab { color: var(--ms-text-strong); }
 .hv-panel .academic-lab .card { background: #f7f4ed; }

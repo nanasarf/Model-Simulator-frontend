@@ -130,6 +130,6 @@ export function SessionWorkflowPanel(props: SessionWorkflowPanelProps) {
             : <PermissionNote key={item.teamId} title={`Team ${item.teamId} execution unavailable`} permission={item.execute}/>)}
       </article>)}
     </>}
-    {props.commandError !== undefined && <ErrorState error={props.commandError} retry={props.onRetry}/>}
+    {props.commandError != null && <ErrorState error={props.commandError} retry={props.onRetry}/>}
   </section>;
 }

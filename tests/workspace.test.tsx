@@ -31,6 +31,7 @@ describe('routed active workspace', () => {
     const api = new ApiClient('', undefined, sessionTransport(transport)); const auth = new AuthSession(api, vault(tokens())); const queries = createQueryClient();
     const view = render(<RuntimeProvider runtime={{ api, auth, queries }}><MemoryRouter initialEntries={[`/simulation/${sessionId}`]}><AppRoutes/></MemoryRouter></RuntimeProvider>);
     expect(await screen.findByRole('heading',{name:'Decision · Round 2'})).toBeVisible(); expect(screen.getByText('BUYER')).toBeVisible(); expect(screen.getByText(recovery.teamId)).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByText('Ready before launch')).toBeVisible(); expect(screen.getByText('Every exchange tells a story.')).toBeVisible();
     await waitFor(() => expect(screen.getAllByText('Connected').length).toBeGreaterThan(0));
     latest = { ...latest, phase: 'Results', roundNumber: 3, version: 13 };
