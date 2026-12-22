@@ -82,7 +82,7 @@ export function SessionWorkflowPanel(props: SessionWorkflowPanelProps) {
   const statuses = [
     ['Start', start], ['Pause', pause], ['Resume', resume],
   ] as const;
-  return <section className="card" aria-labelledby="workflow-title" data-testid="session-workflow">
+  return <section className="card ms-workflow-panel" aria-labelledby="workflow-title" data-testid="session-workflow">
     <header><p className="eyebrow">SIMULATION PROGRESS</p><h2 id="workflow-title">{workflow.phase} · Round {workflow.roundNumber}</h2><p>Session status: <strong>{workflow.status}</strong></p></header>
     <dl className="session-facts">
       <div><dt>Your role</dt><dd>{instructor ? 'Instructor' : role || 'Not assigned'}</dd></div>
@@ -99,7 +99,7 @@ export function SessionWorkflowPanel(props: SessionWorkflowPanelProps) {
       </>}
     </dl>
     <h3>Stages recorded this round</h3>
-    {phases.length ? <ol>{phases.map((phase, index) => <li key={`${phase}-${index}`}>{phase}{phase === workflow.phase ? ' — current' : ' — completed'}</li>)}</ol> : <p>No earlier phase transition is recorded for this round.</p>}
+    {phases.length ? <ol className="ms-stage-rail">{phases.map((phase, index) => <li className={phase === workflow.phase ? 'is-current' : 'is-complete'} key={`${phase}-${index}`}>{phase}{phase === workflow.phase ? ' — current' : ' — completed'}</li>)}</ol> : <p>No earlier phase transition is recorded for this round.</p>}
     <p className="muted">The scenario controls which phases can follow. Only the current server-reported transitions are shown; no universal phase sequence is assumed.</p>
     <h3>Next permitted action</h3>
     <p>{instructor ? (workflow.progress.isTerminal ? 'This session is complete.' : transitions.some(t => t.permission.canInvoke) || start?.canInvoke || pause?.canInvoke || resume?.canInvoke ? 'Use an available instructor control below.' : 'No instructor action is currently permitted.') : nextStudentAction(workflow, actions)}</p>
@@ -115,21 +115,21 @@ export function SessionWorkflowPanel(props: SessionWorkflowPanelProps) {
     {!instructor && <p role="status">{nextStudentAction(workflow, actions)}</p>}
     {instructor && <>
       <h3>Instructor controls</h3>
-      {statuses.map(([label, permission]) => permission?.canInvoke && <button key={label} type="button" disabled={pending} onClick={() => props.onCommand?.(label.toLowerCase() as 'start' | 'pause' | 'resume')}>{pending ? 'Updating…' : label}</button>)}
+      {statuses.map(([label, permission]) => permission?.canInvoke && <button className="ms-primary-action" key={label} type="button" disabled={pending} onClick={() => props.onCommand?.(label.toLowerCase() as 'start' | 'pause' | 'resume')}>{pending ? 'Updating…' : label}</button>)}
       {statuses.map(([label, permission]) => permission && !permission.canInvoke && <PermissionNote key={label} title={`${label} unavailable`} permission={permission}/>)}
       <h3>Scenario-reported next transitions</h3>
       {!transitions.length && <p>No further phase transitions are reported.</p>}
       {transitions.map(transition => <article key={`${transition.targetPhase}:${transition.command}`}>
         <p>{transition.command === 'execute-round' ? `Execute team markets before entering ${transition.targetPhase}.` : `Next phase: ${transition.targetPhase}${transition.advancesRound ? ' (advances the round)' : ''}.`}</p>
-        {transition.command === 'advance-phase' && transition.permission.canInvoke && <button type="button" disabled={pending} onClick={() => props.onAdvance?.(transition.targetPhase)}>{pending ? 'Advancing…' : `Advance to ${transition.targetPhase}`}</button>}
+        {transition.command === 'advance-phase' && transition.permission.canInvoke && <button className="ms-primary-action" type="button" disabled={pending} onClick={() => props.onAdvance?.(transition.targetPhase)}>{pending ? 'Advancing…' : `Advance to ${transition.targetPhase}`}</button>}
         {transition.command === 'advance-phase' && !transition.permission.canInvoke && <PermissionNote title="Transition unavailable" permission={transition.permission}/>}
         {transition.command === 'execute-round' && executions.map(item => item.executed
           ? <p key={item.teamId}>Team {item.teamId}: already executed.</p>
           : item.execute.canInvoke
-            ? <button key={item.teamId} type="button" disabled={pending} onClick={() => props.onExecute?.(item.teamId)}>{pending ? 'Executing…' : `Execute team ${item.teamId}`}</button>
+            ? <button className="ms-primary-action" key={item.teamId} type="button" disabled={pending} onClick={() => props.onExecute?.(item.teamId)}>{pending ? 'Executing…' : `Execute team ${item.teamId}`}</button>
             : <PermissionNote key={item.teamId} title={`Team ${item.teamId} execution unavailable`} permission={item.execute}/>)}
       </article>)}
     </>}
-    {props.commandError !== undefined && <ErrorState error={props.commandError} retry={props.onRetry}/>}
+    {props.commandError != null && <ErrorState error={props.commandError} retry={props.onRetry}/>}
   </section>;
 }

@@ -444,7 +444,7 @@ export function PublishedVersionPage() {
           This published scenario is locked so simulations always use the
           version you prepared.
         </p>
-          {v.modelIdentifier==='Economics.CompetitiveMarket'&&v.modelVersion==='1.0.0'&&<p className="notice">For Paired Quotation Laboratory publications, D3 submission policy remains unresolved. Publication and launch eligibility do not establish classroom readiness. Multiple distinct quotations can block execution; no amendment or cancellation workflow is available.</p>}
+          {v.modelIdentifier==='Economics.CompetitiveMarket'&&v.modelVersion==='1.0.0'&&<p className="notice">Publication and launch eligibility do not establish classroom readiness. Review the active session policy and authoritative readiness information before class.</p>}
         <p>Published {new Date(v.publishedAt).toLocaleDateString()}</p>
       </section>
 

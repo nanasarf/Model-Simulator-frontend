@@ -100,17 +100,17 @@ export function Shell() {
   const navItems = useMemo(() => {
     if (workspace === "Student") {
       return [
-        { to: "/student", icon: "⌂", label: "Home", end: true },
-        { to: "/student/classrooms", icon: "▦", label: "My Classrooms" },
-        { to: "/student/sessions", icon: "◇", label: "My Sessions" },
+        { to: "/student", label: "Overview", end: true },
+        { to: "/student/classrooms", label: "Classrooms" },
+        { to: "/student/sessions", label: "My Sessions" },
       ];
     }
 
     return [
-      { to: "/instructor", icon: "⌂", label: "Home", end: true },
-      { to: "/instructor/scenarios", icon: "◇", label: "Scenarios" },
-      { to: "/instructor/sessions", icon: "▶", label: "Sessions" },
-      { to: "/instructor/classrooms", icon: "▦", label: "Classrooms" },
+      { to: "/instructor", label: "Overview", end: true },
+      { to: "/instructor/classrooms", label: "Classrooms" },
+      { to: "/instructor/scenarios", label: "Scenarios" },
+      { to: "/instructor/sessions", label: "Live sessions" },
     ];
   }, [workspace]);
 
@@ -146,8 +146,7 @@ export function Shell() {
       <div className={`app-shell ${openMenu ? "menu-open" : ""}`}>
         <header className="topbar">
           <Link className="brand" to="/">
-            S<span aria-hidden="true">/</span>P{" "}
-            <span className="brand-name">Simulation Platform</span>
+            MODEL<span aria-hidden="true"> / </span>SIMULATOR
           </Link>
 
           <div className="topbar-menus" ref={topbarMenusRef}>
@@ -248,9 +247,6 @@ export function Shell() {
             <nav aria-label="Primary navigation">
               {navItems.map((item) => (
                 <NavLink end={item.end} to={item.to} key={item.to}>
-                  <span className="nav-icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
                   <span>{item.label}</span>
                 </NavLink>
               ))}
